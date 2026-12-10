@@ -400,13 +400,13 @@ def _emg_activation_activations(activity, duration_min=0.05):
     onsets = activations["onset"][valid]
     offsets = activations["offset"][valid]
 
-    # make sure offset indices are within length of signal
-    offsets = offsets[offsets < len(activity)]
-
     new_activity = np.array([])
     for x, y in zip(onsets, offsets):
         activated = np.arange(x, y)
         new_activity = np.append(new_activity, activated)
+
+    # An activation that reaches the last sample ends at the last sample, so every onset has an offset.
+    offsets = np.minimum(offsets, len(activity) - 1)
 
     # Prepare Output.
     info = {"EMG_Onsets": onsets, "EMG_Offsets": offsets, "EMG_Activity": new_activity}

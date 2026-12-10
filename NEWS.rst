@@ -13,6 +13,9 @@ Compatibility
 Changes in Results
 ++++++++++++++++++
 
+* ``emg_activation()`` now returns an offset for an activation that reaches the last sample, at the
+  index of the last sample. The offset was dropped while the onset was kept, so ``EMG_Onsets`` and
+  ``EMG_Offsets`` had different lengths.
 * ``ppg_findpeaks(method="charlton")`` now places peaks and onsets correctly at higher sampling rates
   (#1275, #1280).
 * ``ecg_findpeaks(method="khamis2016")`` (and ``ecg_quality(method="ho2025")``) no longer misses beats

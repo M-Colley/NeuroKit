@@ -39,6 +39,17 @@ def test_emg_activation():
         assert i < j
 
 
+def test_emg_activation_burst_at_signal_end_has_offset():
+    amplitude = np.zeros(1000)
+    amplitude[200:300] = 1
+    amplitude[500:] = 1  # reaches the last sample
+    activity, info = nk.emg_activation(emg_amplitude=amplitude, sampling_rate=1000, method="threshold", threshold=0.5)
+    assert list(info["EMG_Onsets"]) == [200, 500]
+    assert list(info["EMG_Offsets"]) == [300, 999]
+    assert activity["EMG_Offsets"].sum() == 2
+    assert activity["EMG_Activity"].sum() == 600
+
+
 @pytest.mark.parametrize("burst_number", [1, 3])
 def test_emg_activation_pelt_labels_bursts(burst_number):
     emg = nk.emg_simulate(duration=10, sampling_rate=500, burst_number=burst_number, random_state=0)
