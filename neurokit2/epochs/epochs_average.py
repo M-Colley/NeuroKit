@@ -64,7 +64,7 @@ def epochs_average(epochs, which=None, indices=["mean", "std", "ci"], show=False
     what = {i: indices for i in which}
 
     # Group by and average
-    av = data.groupby(["Time"], as_index=False).agg(what).reset_index()
+    av = data.groupby(["Time"], as_index=False).agg(what)
     av.columns = [f"{a}_{b}" if b else f"{a}" for a, b in av.columns]
 
     # Format

@@ -722,6 +722,7 @@ New Features
 Fixes
 +++++++++++++
 
+* ``epochs_average()`` no longer inserts a redundant ``index`` column in the result.
 * Error messages split over several lines are now displayed as one sentence.
 * ``ecg_invert()`` is simplified and no longer allocates samples × window floats (~8 GB for 8 min at 1000 Hz).
 * ``signal_filter()`` warns about a sampling rate below the Nyquist rate instead of raising a ``TypeError``

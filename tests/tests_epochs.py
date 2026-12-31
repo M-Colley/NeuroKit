@@ -104,3 +104,10 @@ def test_ecg_eventrelated_phase_at_first_post_onset_sample():
     assert features["ECG_Phase_Ventricular"] == 0
     assert features["ECG_Phase_Completion_Atrial"] == 0.6
     assert features["ECG_Phase_Completion_Ventricular"] == 0.4
+
+
+def test_epochs_average_result_columns():
+    epochs = {"a": pd.DataFrame({"Signal": [1.0, 3.0]}), "b": pd.DataFrame({"Signal": [3.0, 5.0]})}
+    result = nk.epochs_average(epochs, indices=["mean"])
+    assert list(result.columns) == ["Time", "Signal_Mean"]
+    np.testing.assert_allclose(result["Signal_Mean"], [2.0, 4.0])
