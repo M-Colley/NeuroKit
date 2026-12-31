@@ -108,5 +108,10 @@ def ppg_analyze(data, sampling_rate=1000, method="auto"):
                 features = ppg_intervalrelated(data, sampling_rate=sampling_rate)
             else:
                 features = ppg_eventrelated(data)
+    else:
+        raise ValueError(
+            f"NeuroKit error: ppg_analyze(): 'method' '{method}' not recognized. "
+            "Must be 'event-related', 'interval-related', or 'auto'."
+        )
 
     return features
