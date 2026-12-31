@@ -290,15 +290,14 @@ def _bio_analyze_rsa_epoch(epoch):
 
     # To remove baseline
     if np.min(epoch.index.values) <= 0:
-        baseline = epoch["RSA_P2T"][epoch.index <= 0].values
-        signal = epoch["RSA_P2T"][epoch.index > 0].values
-        output["RSA_P2T"] = np.mean(signal) - np.mean(baseline)
+        baseline = epoch.loc[epoch.index <= 0, "RSA_P2T"]
+        signal = epoch.loc[epoch.index > 0, "RSA_P2T"]
+        output["RSA_P2T"] = signal.mean() - baseline.mean()
         baseline = epoch["RSA_Gates"][epoch.index <= 0].values
         signal = epoch["RSA_Gates"][epoch.index > 0].values
         output["RSA_Gates"] = np.nanmean(signal) - np.nanmean(baseline)
     else:
-        signal = epoch["RSA_P2T"].values
-        output["RSA_P2T"] = np.mean(signal)
+        output["RSA_P2T"] = epoch["RSA_P2T"].mean()
         signal = epoch["RSA_Gates"].values
         output["RSA_Gates"] = np.nanmean(signal)
 

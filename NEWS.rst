@@ -14,6 +14,8 @@ Compatibility
 Changes in Results
 ++++++++++++++++++
 
+* ``bio_analyze()`` now excludes missing samples from event and baseline means for ``RSA_P2T``,
+  following the missing-value handling in ``hrv_rsa()`` (``_hrv_rsa_p2t``).
 * ``emg_activation()`` now treats ``duration_min`` as seconds, as documented, instead of samples. The
   default (50 ms) is unchanged.
 * ``emg_activation()`` no longer drops activity after a pause shorter than ``duration_min``. The

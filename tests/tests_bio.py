@@ -1,4 +1,5 @@
 import numpy as np
+import pandas as pd
 
 import neurokit2 as nk
 
@@ -57,3 +58,14 @@ def test_bio_analyze():
     interval_related = nk.bio_analyze(df)
 
     assert len(interval_related) == 1
+
+
+def test_bio_analyze_rsa_p2t_missing_samples():
+    from neurokit2.bio.bio_analyze import _bio_analyze_rsa_epoch
+
+    epoch = pd.DataFrame(
+        {"RSA_P2T": [np.nan, 2.0, 4.0, 6.0, np.nan], "RSA_Gates": 1.0},
+        index=[-0.1, 0.0, 0.1, 0.2, 0.3],
+    )
+    assert _bio_analyze_rsa_epoch(epoch)["RSA_P2T"] == 3
+    assert _bio_analyze_rsa_epoch(epoch.iloc[2:])["RSA_P2T"] == 5
