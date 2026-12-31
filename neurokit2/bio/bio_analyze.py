@@ -252,10 +252,10 @@ def _bio_analyze_rsa_interval(data, sampling_rate=1000):
         rsa = pd.DataFrame.from_dict(rsa, orient="index").T
 
     elif isinstance(data, dict):
-        for index in data:
-            rsa[index] = {}  # Initialize empty container
-            data[index] = data[index].set_index("Index").drop(["Label"], axis=1)
-            rsa[index] = hrv_rsa(data[index], sampling_rate=sampling_rate, continuous=False)
+        rsa = {}
+        for label, epoch in data.items():
+            samples = epoch.set_index("Index").drop(columns="Label")
+            rsa[label] = hrv_rsa(samples, sampling_rate=sampling_rate, continuous=False)
         rsa = pd.DataFrame.from_dict(rsa, orient="index")
 
     return rsa

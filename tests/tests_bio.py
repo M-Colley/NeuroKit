@@ -57,3 +57,17 @@ def test_bio_analyze():
     interval_related = nk.bio_analyze(df)
 
     assert len(interval_related) == 1
+
+
+def test_bio_analyze_interval_rsa_dict():
+    ecg = nk.ecg_simulate(duration=120, sampling_rate=100, random_state=42)
+    rsp = nk.rsp_simulate(duration=120, sampling_rate=100, random_state=42)
+    data, _ = nk.bio_process(ecg=ecg, rsp=rsp, sampling_rate=100)
+    epochs = nk.epochs_create(data, events=[0, 6000], sampling_rate=100, epochs_end=60)
+    original_columns = epochs["1"].columns.copy()
+
+    features = nk.bio_analyze(epochs, sampling_rate=100, method="interval-related")
+
+    assert list(features.index) == ["1", "2"]
+    assert np.isfinite(features["RSA_P2T_Mean"]).all()
+    assert epochs["1"].columns.equals(original_columns)
