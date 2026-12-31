@@ -1,4 +1,5 @@
 import numpy as np
+import pandas as pd
 
 import neurokit2 as nk
 
@@ -57,3 +58,14 @@ def test_bio_analyze():
     interval_related = nk.bio_analyze(df)
 
     assert len(interval_related) == 1
+
+
+def test_rsp_analyze_epoch_labels():
+    epoch = pd.DataFrame(
+        {"RSP_Rate": [15, 16, 17, 16, 15], "RSP_Amplitude": 0.3, "RSP_Phase": 0, "RSP_Phase_Completion": 0.2, "RSP_RVT": 0.5},
+        index=[-0.1, 0, 0.1, 0.2, 0.3],
+    )
+    data = nk.epochs_to_df({label: epoch.assign(Label=label) for label in ["trial_A", "trial_B"]})
+
+    features = nk.rsp_analyze(data, sampling_rate=10)
+    assert features["Label"].tolist() == ["trial_A", "trial_B"]
