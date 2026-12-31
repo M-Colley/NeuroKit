@@ -14,6 +14,8 @@ Compatibility
 Changes in Results
 ++++++++++++++++++
 
+* Event-related rate features now ignore missing post-onset samples. Unavailable features are
+  ``NaN``, including quadratic trends with fewer than three valid observations.
 * ``emg_activation()`` now treats ``duration_min`` as seconds, as documented, instead of samples. The
   default (50 ms) is unchanged.
 * ``emg_activation()`` no longer drops activity after a pause shorter than ``duration_min``. The

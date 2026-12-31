@@ -92,8 +92,15 @@ def _eventrelated_rate(epoch, output={}, var="ECG_Rate"):
     baseline = epoch[var].iloc[zero]
 
     # Get signal
-    signal = epoch[var].values[zero + 1 : :]
-    index = epoch.index.values[zero + 1 : :]
+    samples = epoch[var].iloc[zero + 1 :].dropna()
+    signal = samples.to_numpy(dtype=float)
+    index = samples.index.to_numpy()
+
+    if len(signal) == 0 or pd.isna(baseline):
+        output[var + "_Baseline"] = baseline
+        for suffix in ["Max", "Min", "Mean", "SD", "Max_Time", "Min_Time", "Trend_Linear", "Trend_Quadratic", "Trend_R2"]:
+            output[f"{var}_{suffix}"] = np.nan
+        return output
 
     # Max / Min / Mean
     output[var + "_Baseline"] = baseline
@@ -109,6 +116,13 @@ def _eventrelated_rate(epoch, output={}, var="ECG_Rate"):
     # Modelling
     # These are experimental indices corresponding to parameters of a quadratic model
     # Instead of raw values (such as min, max etc.)
+    # A quadratic model needs at least three observations.
+    if len(signal) < 3:
+        output[var + "_Trend_Linear"] = np.nan
+        output[var + "_Trend_Quadratic"] = np.nan
+        output[var + "_Trend_R2"] = np.nan
+        return output
+
     _, info = fit_polynomial(signal - baseline, index, order=2)
     output[var + "_Trend_Linear"] = info["coefs"][1]
     output[var + "_Trend_Quadratic"] = info["coefs"][2]

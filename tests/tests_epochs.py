@@ -104,3 +104,19 @@ def test_ecg_eventrelated_phase_at_first_post_onset_sample():
     assert features["ECG_Phase_Ventricular"] == 0
     assert features["ECG_Phase_Completion_Atrial"] == 0.6
     assert features["ECG_Phase_Completion_Ventricular"] == 0.4
+
+
+def test_eventrelated_rate_missing_samples():
+    epoch = pd.DataFrame({"PPG_Rate": [80, 60, 55, 58, 64, 59, np.nan]}, index=[-0.1, 0, 0.1, 0.2, 0.3, 0.4, 0.5])
+    padded = nk.ppg_eventrelated({"trial": epoch})
+    pd.testing.assert_frame_equal(padded, nk.ppg_eventrelated({"trial": epoch.dropna()}))
+    assert padded.loc["trial", "PPG_Rate_Max_Time"] == 0.3
+
+    short = nk.ppg_eventrelated({"trial": epoch.iloc[:4]}).iloc[0]
+    assert short["PPG_Rate_Max"] == -2
+    assert np.isnan(short["PPG_Rate_Trend_Quadratic"])
+
+    empty = nk.ppg_eventrelated({"trial": epoch.iloc[:2]}).iloc[0]
+    assert empty["PPG_Rate_Baseline"] == 60
+    assert np.isnan(empty["PPG_Rate_Max"])
+    assert np.isnan(empty["PPG_Rate_Max_Time"])
