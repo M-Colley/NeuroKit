@@ -722,6 +722,7 @@ New Features
 Fixes
 +++++++++++++
 
+* ``epochs_average()`` preserves the supplied and default ``indices`` lists when computing confidence intervals.
 * Error messages split over several lines are now displayed as one sentence.
 * ``ecg_invert()`` is simplified and no longer allocates samples × window floats (~8 GB for 8 min at 1000 Hz).
 * ``signal_filter()`` warns about a sampling rate below the Nyquist rate instead of raising a ``TypeError``

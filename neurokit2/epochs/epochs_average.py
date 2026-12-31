@@ -57,6 +57,7 @@ def epochs_average(epochs, which=None, indices=["mean", "std", "ci"], show=False
         def q2(x):
             return x.quantile(0.975)
 
+        indices = list(indices)
         indices.remove("ci")
         indices.extend([q1, q2])
 
