@@ -188,8 +188,8 @@ def epochs_create(
     epochs = {}
     for i, label in enumerate(parameters["label"]):
         # Find indices
-        start = parameters["onset"][i] + (parameters["start"][i] * sampling_rate)
-        end = parameters["onset"][i] + (parameters["end"][i] * sampling_rate)
+        start = parameters["onset"][i] + _epochs_sample_offset(parameters["start"][i], sampling_rate)
+        end = parameters["onset"][i] + _epochs_sample_offset(parameters["end"][i], sampling_rate)
 
         # Slice dataframe
         epoch = data.iloc[int(start) : int(end)].copy()
@@ -229,3 +229,10 @@ def epochs_create(
                 epoch_df[colname] = epoch_df[colname].astype("string")
 
     return epochs
+
+
+def _epochs_sample_offset(seconds, sampling_rate):
+    # Correct a one-unit floating-point error at an integer sample boundary.
+    offset = seconds * sampling_rate
+    nearest = round(offset)
+    return nearest if abs(offset - nearest) <= abs(np.spacing(offset)) else offset

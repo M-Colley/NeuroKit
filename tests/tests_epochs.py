@@ -104,3 +104,14 @@ def test_ecg_eventrelated_phase_at_first_post_onset_sample():
     assert features["ECG_Phase_Ventricular"] == 0
     assert features["ECG_Phase_Completion_Atrial"] == 0.6
     assert features["ECG_Phase_Completion_Ventricular"] == 0.4
+
+
+def test_epochs_create_sample_boundaries():
+    signal = np.arange(100, dtype=float)
+    epochs = nk.epochs_create(signal, events=[0, 20], sampling_rate=100, epochs_start=0.29, epochs_end=0.31)
+    np.testing.assert_array_equal(epochs["1"]["Index"], [29, 30])
+    np.testing.assert_array_equal(epochs["2"]["Index"], [49, 50])
+
+    # A genuine half-sample offset must retain the existing truncation rule.
+    epochs = nk.epochs_create(signal, events=[10, 11, 12, 13], sampling_rate=10, epochs_start=0, epochs_end=0.25)
+    assert [len(epoch) for epoch in epochs.values()] == [2, 2, 2, 2]
