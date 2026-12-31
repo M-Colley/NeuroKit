@@ -99,5 +99,10 @@ def emg_analyze(data, sampling_rate=1000, method="auto"):
                 features = emg_intervalrelated(data)
             else:
                 features = emg_eventrelated(data)
+    else:
+        raise ValueError(
+            f"NeuroKit error: emg_analyze(): 'method' '{method}' not recognized. "
+            "Must be 'event-related', 'interval-related', or 'auto'."
+        )
 
     return features
