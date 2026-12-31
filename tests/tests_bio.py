@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 import neurokit2 as nk
 
@@ -57,3 +58,8 @@ def test_bio_analyze():
     interval_related = nk.bio_analyze(df)
 
     assert len(interval_related) == 1
+
+
+def test_rsp_analyze_invalid_method():
+    with pytest.raises(ValueError, match="not recognized"):
+        nk.rsp_analyze({}, method="unknown")
