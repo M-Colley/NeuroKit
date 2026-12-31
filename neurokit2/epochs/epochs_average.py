@@ -77,7 +77,10 @@ def epochs_average(epochs, which=None, indices=["mean", "std", "ci"], show=False
     # Plot
     if show is True:
         for i in which:
-            plt.plot(av["Time"], av[f"{i}_Mean"], label=i)
+            if f"{i}_Mean" in av:
+                plt.plot(av["Time"], av[f"{i}_Mean"], label=i)
+            elif f"{i}_Median" in av:
+                plt.plot(av["Time"], av[f"{i}_Median"], label=i)
             if f"{i}_CI_low" in av.columns and f"{i}_CI_high" in av.columns:
                 plt.fill_between(
                     av["Time"],
@@ -85,6 +88,7 @@ def epochs_average(epochs, which=None, indices=["mean", "std", "ci"], show=False
                     av[f"{i}_CI_high"],
                     alpha=0.3,
                 )
-        plt.legend()
+        if "mean" in indices or "median" in indices:
+            plt.legend()
 
     return av

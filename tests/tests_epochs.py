@@ -104,3 +104,16 @@ def test_ecg_eventrelated_phase_at_first_post_onset_sample():
     assert features["ECG_Phase_Ventricular"] == 0
     assert features["ECG_Phase_Completion_Atrial"] == 0.6
     assert features["ECG_Phase_Completion_Ventricular"] == 0.4
+
+
+def test_epochs_average_median_plot():
+    import matplotlib.pyplot as plt
+
+    epochs = {"a": pd.DataFrame({"Signal": [1.0, 3.0]}), "b": pd.DataFrame({"Signal": [3.0, 5.0]})}
+    fig, ax = plt.subplots()
+    try:
+        result = nk.epochs_average(epochs, indices=["median", "ci"], show=True)
+        np.testing.assert_allclose(ax.lines[0].get_ydata(), result["Signal_Median"])
+        assert len(ax.collections) == 1
+    finally:
+        plt.close(fig)
