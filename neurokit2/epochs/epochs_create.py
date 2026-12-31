@@ -205,7 +205,8 @@ def epochs_create(
 
         if baseline_correction is True:
             baseline_end = 0 if parameters["start"][i] <= 0 else parameters["start"][i]
-            epoch = epoch - epoch.loc[:baseline_end].mean()
+            signals = epoch.select_dtypes(include="number").columns.drop("Index")
+            epoch[signals] = epoch[signals] - epoch.loc[:baseline_end, signals].mean()
 
         # Add additional
         epoch["Label"] = parameters["label"][i]

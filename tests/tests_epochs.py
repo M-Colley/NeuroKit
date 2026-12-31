@@ -21,6 +21,25 @@ def test_epochs_create_complete_blocks(sampling_rate, duration, start):
         assert epoch.index[0] == start
 
 
+@pytest.mark.parametrize("with_text", [False, True])
+def test_epochs_create_baseline_preserves_metadata(with_text):
+    data = pd.DataFrame({"Signal": np.arange(100, dtype=float)})
+    if with_text:
+        data["Category"] = "A"
+
+    epochs = nk.epochs_create(
+        data, events=[20, 60], sampling_rate=10, epochs_start=-0.5, epochs_end=1.0, baseline_correction=True
+    )
+
+    for label, start in [("1", 15), ("2", 55)]:
+        epoch = epochs[label]
+        assert pd.api.types.is_integer_dtype(epoch["Index"])
+        np.testing.assert_array_equal(epoch["Index"], np.arange(start, start + 15))
+        np.testing.assert_allclose(epoch["Signal"], np.arange(15) - 2)
+        if with_text:
+            assert (epoch["Category"] == "A").all()
+
+
 def test_epochs_create():
     # Get data
     data = nk.data("bio_eventrelated_100hz")

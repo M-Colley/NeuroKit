@@ -14,6 +14,8 @@ Compatibility
 Changes in Results
 ++++++++++++++++++
 
+* ``epochs_create(baseline_correction=True)`` now preserves the original sample positions in
+  ``Index`` and leaves text columns unchanged when subtracting the baseline from numeric signals.
 * ``emg_activation()`` now treats ``duration_min`` as seconds, as documented, instead of samples. The
   default (50 ms) is unchanged.
 * ``emg_activation()`` no longer drops activity after a pause shorter than ``duration_min``. The
