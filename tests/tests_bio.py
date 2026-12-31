@@ -1,4 +1,5 @@
 import numpy as np
+import pandas as pd
 
 import neurokit2 as nk
 
@@ -57,3 +58,32 @@ def test_bio_analyze():
     interval_related = nk.bio_analyze(df)
 
     assert len(interval_related) == 1
+
+
+def test_bio_analyze_dataframe_rsa_labels():
+    epoch = pd.DataFrame(
+        {
+            "Label": "trial_B",
+            "ECG_Rate": [68, 70, 69, 72, 74],
+            "ECG_Phase_Atrial": 0,
+            "ECG_Phase_Ventricular": 1,
+            "ECG_Phase_Completion_Atrial": 0.5,
+            "ECG_Phase_Completion_Ventricular": 0.5,
+            "ECG_Quality": 1,
+            "RSP_Rate": [15, 16, 13, 14, 17],
+            "RSP_Amplitude": 1,
+            "RSP_Phase": 1,
+            "RSP_Phase_Completion": 0.5,
+            "RSP_RVT": 1,
+            "RSA_P2T": [2, 3, 4, 5, 6],
+            "RSA_Gates": [3, 4, 5, 6, 7],
+        },
+        index=[0.0, 0.1, 0.2, 0.3, 0.4],
+    )
+    second = epoch.assign(Label="trial_A", RSA_P2T=[1, 2, 3, 6, 9])
+    data = nk.epochs_to_df({"trial_B": epoch, "trial_A": second})
+    features = nk.bio_analyze(data, method="event-related")
+
+    assert features.loc["trial_B", "RSA_P2T"] == 2.5
+    assert features.loc["trial_A", "RSA_P2T"] == 4
+    assert features.loc["trial_A", "RSA_Gates"] == 2.5

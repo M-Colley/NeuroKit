@@ -5,6 +5,7 @@ from ..ecg import ecg_analyze
 from ..eda import eda_analyze
 from ..emg import emg_analyze
 from ..eog import eog_analyze
+from ..epochs.epochs_to_df import _df_to_epochs
 from ..hrv import hrv_rsa
 from ..ppg import ppg_analyze
 from ..rsp import rsp_analyze
@@ -263,25 +264,11 @@ def _bio_analyze_rsa_interval(data, sampling_rate=1000):
 
 def _bio_analyze_rsa_event(data):
     # RSA features for event-related analysis
-    rsa = {}
-    if isinstance(data, dict):
-        for i in data:
-            rsa[i] = _bio_analyze_rsa_epoch(data[i])
-        rsa = pd.DataFrame.from_dict(rsa, orient="index")
+    if isinstance(data, pd.DataFrame):
+        data = _df_to_epochs(data)
 
-    elif isinstance(data, pd.DataFrame):
-        # Convert back to dict
-        for label, df in data.groupby("Label"):
-            rsa[label] = {}
-            epoch = df.set_index("Time")
-            rsa[label] = _bio_analyze_rsa_epoch(epoch, rsa[label])
-        rsa = pd.DataFrame.from_dict(rsa, orient="index")
-        # Fix index sorting to combine later with features dataframe
-        rsa.index = rsa.index.astype(int)
-        rsa = rsa.sort_index().rename_axis(None)
-        rsa.index = rsa.index.astype(str)
-
-    return rsa
+    rsa = {label: _bio_analyze_rsa_epoch(epoch) for label, epoch in data.items()}
+    return pd.DataFrame.from_dict(rsa, orient="index")
 
 
 def _bio_analyze_rsa_epoch(epoch):
