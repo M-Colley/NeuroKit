@@ -116,5 +116,10 @@ def eda_analyze(data, sampling_rate=1000, method="auto"):
                 features = eda_intervalrelated(data, sampling_rate=sampling_rate)
             else:
                 features = eda_eventrelated(data)
+    else:
+        raise ValueError(
+            f"NeuroKit error: eda_analyze(): 'method' '{method}' not recognized. "
+            "Must be 'event-related', 'interval-related', or 'auto'."
+        )
 
     return features
