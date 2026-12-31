@@ -1,4 +1,5 @@
 import numpy as np
+import pandas as pd
 
 import neurokit2 as nk
 
@@ -57,3 +58,15 @@ def test_bio_analyze():
     interval_related = nk.bio_analyze(df)
 
     assert len(interval_related) == 1
+
+
+def test_bio_analyze_dataframe_window():
+    epoch = pd.DataFrame(
+        {"Label": "trial", "PPG_Rate": [70, 71, 74, 72, 75, 120]},
+        index=[0.0, 0.1, 0.2, 0.3, 0.4, 0.5],
+    )
+    data = nk.epochs_to_df({"trial": epoch})
+    features = nk.bio_analyze(data, method="event-related", window_lengths={"PPG": [-0.1, 0.5]})
+
+    assert features.loc["trial", "PPG_Rate_Max"] == 5
+    assert features.loc["trial", "PPG_Rate_Max_Time"] == 0.4

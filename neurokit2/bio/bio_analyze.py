@@ -219,6 +219,9 @@ def _bio_analyze_slicewindow(data, window_lengths, signal="ECG"):
     if signal in window_lengths.keys():
         start = window_lengths[signal][0]
         end = window_lengths[signal][1]
+        if isinstance(data, pd.DataFrame):
+            time = data["Time"] if "Time" in data.columns else data.index
+            return data.loc[(time > start) & (time < end)]
         epochs = {}
         for _, label in enumerate(data):
             # Slice window
