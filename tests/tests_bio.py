@@ -1,4 +1,6 @@
 import numpy as np
+import pandas as pd
+import pytest
 
 import neurokit2 as nk
 
@@ -57,3 +59,12 @@ def test_bio_analyze():
     interval_related = nk.bio_analyze(df)
 
     assert len(interval_related) == 1
+
+
+@pytest.mark.parametrize("columns", [[], ["RSA_P2T"], ["RSA_Gates"]])
+def test_bio_analyze_available_rsa_columns(columns):
+    from neurokit2.bio.bio_analyze import _bio_analyze_rsa_epoch
+
+    epoch = pd.DataFrame({col: [2, 4, 6] for col in columns}, index=[0.0, 0.1, 0.2])
+    assert _bio_analyze_rsa_epoch(epoch) == {col: 3 for col in columns}
+    assert _bio_analyze_rsa_epoch(epoch.iloc[1:]) == {col: 5 for col in columns}

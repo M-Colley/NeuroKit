@@ -288,18 +288,14 @@ def _bio_analyze_rsa_epoch(epoch):
     # RSA features for event-related analysis: epoching
     output = {}
 
-    # To remove baseline
-    if np.min(epoch.index.values) <= 0:
-        baseline = epoch["RSA_P2T"][epoch.index <= 0].values
-        signal = epoch["RSA_P2T"][epoch.index > 0].values
-        output["RSA_P2T"] = np.mean(signal) - np.mean(baseline)
-        baseline = epoch["RSA_Gates"][epoch.index <= 0].values
-        signal = epoch["RSA_Gates"][epoch.index > 0].values
-        output["RSA_Gates"] = np.nanmean(signal) - np.nanmean(baseline)
-    else:
-        signal = epoch["RSA_P2T"].values
-        output["RSA_P2T"] = np.mean(signal)
-        signal = epoch["RSA_Gates"].values
-        output["RSA_Gates"] = np.nanmean(signal)
+    for column, average in (("RSA_P2T", np.mean), ("RSA_Gates", np.nanmean)):
+        if column not in epoch:
+            continue
+        if np.min(epoch.index.values) <= 0:
+            baseline = epoch[column][epoch.index <= 0].values
+            signal = epoch[column][epoch.index > 0].values
+            output[column] = average(signal) - average(baseline)
+        else:
+            output[column] = average(epoch[column].values)
 
     return output
