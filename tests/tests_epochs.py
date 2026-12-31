@@ -104,3 +104,14 @@ def test_ecg_eventrelated_phase_at_first_post_onset_sample():
     assert features["ECG_Phase_Ventricular"] == 0
     assert features["ECG_Phase_Completion_Atrial"] == 0.6
     assert features["ECG_Phase_Completion_Ventricular"] == 0.4
+
+
+def test_epochs_create_inferred_final_duration():
+    signal = np.arange(100, dtype=float)
+    epochs = nk.epochs_create(signal, events=[20, 60], sampling_rate=10, epochs_end="from_events")
+    np.testing.assert_array_equal(epochs["1"]["Signal"], signal[20:60])
+    np.testing.assert_array_equal(epochs["2"]["Signal"], signal[60:])
+
+    events = {"onset": [20, 60], "label": ["a", "b"], "duration": [10, 15]}
+    explicit = nk.epochs_create(signal, events=events, sampling_rate=10, epochs_end="from_events")
+    np.testing.assert_array_equal(explicit["b"]["Signal"], signal[60:75])

@@ -155,10 +155,11 @@ def epochs_create(
 
     # Create epochs
     if epochs_end == "from_events":
-        if "duration" not in events.keys():
-            events["duration"] = list(np.diff(events["onset"])) + [len(data) - 1]
-
-        epochs_end = [i / sampling_rate for i in events["duration"]]
+        if "duration" in events:
+            durations = events["duration"]
+        else:
+            durations = np.diff(event_onsets, append=len(data))
+        epochs_end = [i / sampling_rate for i in durations]
     parameters = listify(
         onset=event_onsets,
         label=event_labels,

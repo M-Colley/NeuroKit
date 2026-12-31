@@ -14,6 +14,8 @@ Compatibility
 Changes in Results
 ++++++++++++++++++
 
+* ``epochs_create()`` now stops the last epoch at the end of the data when
+  ``epochs_end="from_events"`` and events have no explicit durations.
 * ``emg_activation()`` now treats ``duration_min`` as seconds, as documented, instead of samples. The
   default (50 ms) is unchanged.
 * ``emg_activation()`` no longer drops activity after a pause shorter than ``duration_min``. The
